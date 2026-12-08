@@ -1,0 +1,17 @@
+const mongoose = require('mongoose');
+
+const slots = ['09:00','09:30','10:00','10:30','11:00','11:30','12:00','12:30'];
+
+module.exports = (req, res, next) => {
+  const { doctorId, date, timeSlot, visitType } = req.body;
+  if (!mongoose.isValidObjectId(doctorId)) return res.status(400).json({ success: false, message: 'Invalid doctorId' });
+  if (!date || Number.isNaN(Date.parse(date))) return res.status(400).json({ success: false, message: 'Invalid date' });
+  const selected = new Date(date);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  if (selected < today) return res.status(400).json({ success: false, message: 'Date cannot be in the past' });
+  if (!slots.includes(timeSlot)) return res.status(400).json({ success: false, message: 'Invalid time slot' });
+  if (!['in-person', 'video'].includes(visitType)) return res.status(400).json({ success: false, message: 'Invalid visit type' });
+  req.body.date = new Date(`${date.slice(0, 10)}T00:00:00.000Z`);
+  next();
+};
